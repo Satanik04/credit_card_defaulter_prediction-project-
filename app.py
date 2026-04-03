@@ -1,7 +1,8 @@
 from flask import Flask, render_template, request,url_for,redirect,session
-from flask_wtf import FlaskForm
-from wtforms import PasswordField,StringField,EmailField,SubmitField
-from wtforms.validators import DataRequired,Email,ValidationError
+# from flask_wtf import FlaskForm
+# from wtforms import PasswordField,StringField,EmailField,SubmitField
+# from wtforms.validators import DataRequired,Email,ValidationError
+from werkzeug.urls import url_encode
 import bcrypt
 import pickle
 
@@ -9,32 +10,29 @@ app = Flask(__name__)
 
 app.secret_key="my-secret-key"
 
-
-
 model=pickle.load(open("DecisionTreeClassifier.pkl", "rb"))
 users = {}
 
-class Registerform(FlaskForm):
-    name=StringField("Name",validators=[DataRequired()])
-    email=StringField("Email",validators=[DataRequired(),Email()])
-    password=StringField("Password",validators=[DataRequired()])
-    submit=SubmitField("Register")
+# class Registerform(FlaskForm):
+#     name=StringField("Name",validators=[DataRequired()])
+#     email=StringField("Email",validators=[DataRequired(),Email()])
+#     password=StringField("Password",validators=[DataRequired()])
+#     submit=SubmitField("Register")
 
-@app.route("/register",methods=["GET","POST"])
-def register():
-    form= Registerform()
-    if form.validate_on_submit():
-        name=form.name.data
-        email=form.email.data
-        password=form.password.data
+# @app.route("/register",methods=["GET","POST"])
+# def register():
+#     if request.method == "POST":
+#         name = request.form.get('name')
+#         email = request.form.get('email')
+#         password = request.form.get('password')
 
-        hashed_password=bcrypt.hashpw(password.encode('utf-8'),bcrypt.gensalt())
-        users[name] = hashed_password
+#         hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+#         users[name] = hashed_password
 
-        return redirect(url_for('login'))
+#         return redirect(url_for('login'))
 
 
-    return render_template("register.html",form=form)
+#     return render_template("register.html")
 
 
 @app.route("/")
@@ -48,18 +46,16 @@ def home():
 def login():
     if request.method =="POST":
         username=request.form.get('username')
-        password=request.form.get('password')
+        session['user'] = username
 
-        if username in users:
-            stored_password=users[username]
-            if bcrypt.checkpw(password.encode('utf-8'), stored_password):
-                session['user'] = username
-                return redirect(url_for("home"))
-            else:
-                return "wrong password"
-        else:
-            return "user not found"
+        # if username in users:
+        #     stored_password=users[username]
+        #     if bcrypt.checkpw(password.encode('utf-8'), stored_password):
+                
+        return redirect(url_for("home"))
+        
     return render_template('login.html')
+
 
 @app.route("/logout")
 def logout():
